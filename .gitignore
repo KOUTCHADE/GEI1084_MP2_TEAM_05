@@ -1,0 +1,13 @@
+# Visual Studio et compilation
+.vs/
+x64/
+Debug/
+Release/
+*.exe
+*.exp
+*.lib
+*.obj
+*.pdb
+*.ilk
+# MATLAB
+*.asv
