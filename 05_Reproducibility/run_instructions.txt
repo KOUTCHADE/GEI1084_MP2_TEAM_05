@@ -1,0 +1,99 @@
+GEI1084 - Mini-projet 2 - Equipe 05
+Instructions d'execution
+========================================================================
+
+Portee de ce fichier : chaine V2 (02_CUDA/V2).
+Les sections V1, V3 et V4 sont a completer par leurs auteurs.
+
+
+1. DONNEES DE REFERENCE
+------------------------------------------------------------------------
+v2.exe lit le dossier ref\ place a cote de lui. Il contient les matrices
+exportees par le MATLAB de reference sur la realisation figee :
+
+    A, Dinv, T1, T2, Ainv2, H, sentinelle      (.bin + .hdr)
+
+Format : double, ordre column-major, dimensions dans le .hdr.
+La sentinelle est lue en premier : si sa valeur ne correspond pas, le
+programme s'arrete, ce qui detecte un dossier ref\ provenant d'une autre
+realisation.
+
+Pour regenerer ref\ : voir 05_Reproducibility/MATLAB/README.txt.
+
+
+2. DEUX MODES
+------------------------------------------------------------------------
+    v2.exe              validation puis chronometrage complet
+    v2.exe validate     validation seule, une execution par chaine,
+                        soit douze noyaux lances au total
+
+Le mode validate existe pour les outils d'instrumentation. Passer le mode
+complet a Compute Sanitizer reviendrait a instrumenter environ 67 000
+lancements de noyau, ce qui prend des heures sans apporter la moindre
+information de correction supplementaire.
+
+
+3. TOUT PRODUIRE EN UNE COMMANDE
+------------------------------------------------------------------------
+    cd 02_CUDA\V2
+    run_v2.bat
+
+run_v2.bat enchaine :
+    1. v2.exe                      validation + chronometrage
+    2. compute-sanitizer memcheck  v2.exe validate
+       compute-sanitizer racecheck v2.exe validate
+       compute-sanitizer synccheck v2.exe validate
+    3. ncu --set full -o v2_profile v2.exe validate
+
+Duree indicative sur RTX 2080 Ti : environ deux minutes au total.
+
+
+4. FICHIERS PRODUITS ET OU LES RANGER
+------------------------------------------------------------------------
+    v2_validation.csv        -> 03_Validation/MATLAB_Comparison/V2/
+    v2_console.txt           -> 03_Validation/MATLAB_Comparison/V2/
+    Ainv2_V2.bin / .hdr      -> 03_Validation/MATLAB_Comparison/V2/
+    v2_memcheck.txt          -> 03_Validation/Sanitizer/V2/
+    v2_racecheck.txt         -> 03_Validation/Sanitizer/V2/
+    v2_synccheck.txt         -> 03_Validation/Sanitizer/V2/
+    v2_timing.csv            -> 04_Performance/CUDA_Events/V2/
+    v2_timing_summary.csv    -> 04_Performance/CUDA_Events/V2/
+    v2_profile.ncu-rep       -> 04_Performance/Nsight_Compute/V2/
+
+Le .ncu-rep s'ouvre dans l'interface de Nsight Compute. L'export CSV de sa
+page Raw est verse a cote, sous le nom v2_nsight_raw_export.csv, parce que
+l'export en ligne de commande echoue sur ce poste (voir environment.txt).
+
+
+5. CONDITIONS DE MESURE
+------------------------------------------------------------------------
+Le protocole complet est decrit dans 02_CUDA/V2/measurement_protocol.txt.
+Les deux points qui changent le resultat si on les neglige :
+
+    - le programme execute 4000 chaines de chauffe avant toute mesure,
+      pour que le GPU ait atteint sa frequence de regime. Sans cela, la
+      premiere chaine mesuree est penalisee et les gains sont fausses ;
+    - les trois chaines V1, V2A et V2B sont mesurees en alternance et non
+      l'une apres l'autre, pour qu'une derive thermique les affecte de la
+      meme facon.
+
+Fermer les applications qui utilisent le GPU avant de mesurer.
+
+
+6. ERREURS D'EXECUTION FREQUENTES
+------------------------------------------------------------------------
+"[ERREUR] dossier ref introuvable"
+    Le dossier ref\ n'est pas a cote de v2.exe.
+
+"sentinelle incorrecte"
+    Le dossier ref\ vient d'une autre realisation que celle de l'equipe.
+    Regenerer avec la SEED de l'equipe.
+
+"compute-sanitizer n'est pas reconnu"
+    CUDA_PATH\bin n'est pas dans PATH. run_v2.bat le fait ; si la commande
+    est lancee a la main, l'ajouter.
+
+Le script s'arrete apres le premier sanitizer
+    Sous Windows compute-sanitizer est un fichier .bat. Un .bat qui en
+    appelle un autre sans "call" lui transfere le controle et ne revient
+    jamais. run_v2.bat utilise "call compute-sanitizer".
