@@ -30,7 +30,7 @@ Branches existantes :
 |---|---|
 | `main` | Integration |
 | `sections-1-3` | Sections 1 a 3 du rapport, reference MATLAB, identite figee |
-| `section-5` | V2, reconception exploitant la structure diagonale, section 5 |
+| `V2` | Reconception exploitant la structure diagonale, section 5 |
 
 Chaque branche n'ecrit que dans les sous-dossiers de son perimetre, pour que
 l'integration dans `main` se fasse sans conflit. Les branches des sections 4,
