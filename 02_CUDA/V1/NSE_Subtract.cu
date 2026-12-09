@@ -1,4 +1,4 @@
-
+﻿
 #include "NSE_V1.h"
 
 // Kernel 4 : soustraction matricielle

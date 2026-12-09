@@ -1,4 +1,4 @@
-
+﻿
 #include "NSE_V1.h"
 
 // Kernel 1 : calcul de D inverse
