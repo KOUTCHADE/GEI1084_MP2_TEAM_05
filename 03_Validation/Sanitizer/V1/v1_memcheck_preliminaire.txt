@@ -1,0 +1,31 @@
+========= COMPUTE-SANITIZER
+====================================
+GEI1084 - MINI PROJET II
+CUDA V1 - NSE2 GENERIQUE
+TEAM = 05
+MP2_TOKEN = MP2-CAC3D96B
+SEED = 1906604014
+MODE = TEST PROVISOIRE
+====================================
+
+Allocation GPU : OK
+Transfert H2D : OK
+Execution des kernels : OK
+Transfert D2H : OK
+
+===== ERREURS MAXIMALES =====
+Dinv  : 0.000000e+00
+T1    : 0.000000e+00
+T2    : 0.000000e+00
+Ainv2 : 0.000000e+00
+
+===== Ainv2 : extrait 4 x 4 =====
+      0.2500     -0.1250     -0.1250     -0.1250
+     -0.1250      0.2500     -0.1250     -0.1250
+     -0.1250     -0.1250      0.2500     -0.1250
+     -0.1250     -0.1250     -0.1250      0.2500
+
+TEST V1 : PASS
+Liberation GPU : OK
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors
