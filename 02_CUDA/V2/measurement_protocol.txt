@@ -1,0 +1,48 @@
+GPU = NVIDIA GeForce RTX 2080 Ti (Turing, compute 7.5)
+CUDA Toolkit = 11.2
+IDE/compiler = Visual Studio 2019 / MSVC 19.29
+Architecture = compute_75,sm_75
+
+Warm-up count =
+  Chauffe globale : 4000 executions de chaine (16 000 lancements de noyau)
+  avant toute mesure, pour porter le GPU en regime de frequences.
+  Mesure 1 : 50 executions de chaine supplementaires par chaine.
+  Mesure 2 : 5 repetitions d'echauffement par chaine.
+
+Measurement repetitions =
+  Mesure 1 : 1000 executions de chaine consecutives.
+  Mesure 2 : 50 repetitions, les trois chaines en alternance.
+
+Timing boundaries =
+  Mesure 1, "chaine enchainee", c'est la mesure publiee. Un seul couple
+    d'evenements CUDA autour de 1000 executions consecutives de la chaine,
+    sans aucun evenement intermediaire. Les lancements se recouvrent comme
+    en service reel. Le temps rapporte est le total divise par 1000.
+  Mesure 2, "decomposition par etape", diagnostic uniquement. Un evenement
+    avant la premiere etape et un apres chacun des quatre noyaux. A K = 32,
+    un evenement intermediaire vide la file de lancement : chaque etape
+    mesuree inclut donc la latence de lancement et ne doit pas etre lue
+    comme une duree de noyau.
+  Les transferts H2D ne sont pas inclus : ils sont faits une seule fois,
+    avant toute mesure, et sont identiques pour les trois chaines. La
+    comparaison porte exclusivement sur les noyaux.
+  Les allocations sont faites une seule fois, hors de toute boucle mesuree.
+
+Notes =
+  Les trois chaines V1, V2A et V2B sont executees dans le MEME processus et,
+  pour la mesure 2, EN ALTERNANCE a chaque repetition. Une mesure sequentielle
+  penalisait la premiere chaine chronometree : le meme noyau d'inversion
+  diagonale donnait 20,6 us en V1 et 11,4 us en V2A, soit un facteur 1,8
+  purement artefactuel du a la montee en frequence du GPU. Apres correction,
+  ce meme noyau donne 21,5 us en V1 et 21,7 us en V2A, soit 0,9 pour cent
+  d'ecart. Ce controle est affiche a chaque execution et sert de garde-fou.
+
+  Les noyaux 1 et 4 sont rigoureusement ceux de V1 dans les trois chaines :
+  seuls les noyaux 2 et 3 changent.
+
+  Aucune mesure publiee ne provient du binaire compile avec -G.
+
+  Compute Sanitizer et Nsight Compute sont lances sur le mode "v2.exe validate",
+  qui execute chaque chaine une seule fois, soit 12 noyaux. Ces outils verifient
+  la correction, pas la performance ; instrumenter les 67 000 lancements de la
+  phase de mesure n'apporterait aucune information supplementaire.

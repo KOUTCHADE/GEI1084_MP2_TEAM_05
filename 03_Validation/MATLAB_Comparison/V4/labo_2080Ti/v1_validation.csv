@@ -1,0 +1,6 @@
+quantity,max_abs_error,relative_frobenius_error,status
+A = H^T H (32x32),1.173044e-04,1.932881e-07,PASS
+D^-1 (32x32 diagonale),1.402535e-09,1.766793e-07,PASS
+T1 = D^-1 E (32x32),9.854358e-08,3.323551e-07,PASS
+T2 = T1 D^-1 (32x32),4.065146e-10,3.810660e-07,PASS
+A^-1_(2) = D^-1 - T2 (32x32),1.402535e-09,2.058318e-07,PASS

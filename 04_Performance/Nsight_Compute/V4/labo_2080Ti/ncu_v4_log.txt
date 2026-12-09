@@ -1,0 +1,5 @@
+==PROF== Connected to process 1236 (C:\Users\kobo9269\Documents\GEI1084_MP2_TEAM_05\02_CUDA\V4\src\mp2.exe)
+==PROF== Profiling "v3_fused_gram_nse2" - 1: 0%....50%....100% - 8 passes
+MP2_TOKEN=MP2-CAC3D96B,SEED=1906604014,NBS=256,K=32,B=128
+==PROF== Disconnected from process 1236
+==PROF== Report: C:\Users\kobo9269\Documents\GEI1084_MP2_TEAM_05\02_CUDA\V4\src\..\out_labo\v4_profile_labo.ncu-rep

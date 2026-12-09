@@ -1,0 +1,44 @@
+GEI1084 - Mini-projet 2 - Equipe 05
+Environnement de mesure
+========================================================================
+
+Portee de ce fichier : poste ayant produit les mesures de la chaine V2.
+Les auteurs de V1, V3 et V4 ajoutent leur bloc s'ils ont mesure ailleurs.
+
+
+POSTE V2
+------------------------------------------------------------------------
+GPU                     NVIDIA GeForce RTX 2080 Ti
+Architecture            Turing
+Capacite de calcul      7.5
+Plafonds utilises       1024 fils par SM, 32 warps par SM, 16 blocs par SM,
+                        64 Ko de memoire partagee par SM
+Systeme                 Windows
+CUDA Toolkit            11.2
+Compilateur hote        MSVC, Visual Studio 2019, invite x64 Native Tools
+Options de compilation  -arch=sm_75
+Precision de travail    float (FP32)
+Precision de reference  double (FP64), donnees exportees par MATLAB
+
+Outils de mesure
+    CUDA Events                     chronometrage de la chaine
+    Compute Sanitizer 11.2          memcheck, racecheck, synccheck
+    Nsight Compute, interface       profilage, export CSV depuis la page Raw
+
+
+POINT A CONNAITRE SUR CE POSTE
+------------------------------------------------------------------------
+Nsight Compute en ligne de commande echoue sur ce poste avec l'erreur
+"bad conversion" des que --import, --csv ou --metrics est utilise. La
+cause est la locale francaise du systeme. LC_ALL=C et --log-file n'y
+changent rien.
+
+Contournement retenu : collecter avec
+    ncu --set full -o v2_profile --target-processes all v2.exe validate
+puis ouvrir le .ncu-rep dans l'interface et exporter la page Raw en CSV.
+C'est ce fichier qui est verse dans
+    04_Performance/Nsight_Compute/V2/v2_nsight_raw_export.csv
+
+Consequence sur la lecture des CSV : l'export utilise les conventions
+francaises, virgule decimale et espace insecable comme separateur de
+milliers. Tout script qui relit ce fichier doit les filtrer.

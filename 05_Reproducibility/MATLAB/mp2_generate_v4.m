@@ -33,5 +33,7 @@ fclose(fH); fclose(fR);
 
 fid = fopen(fullfile(sortie, 'meta.txt'), 'w');
 fprintf(fid, 'SEED=%d\nN=%d\nK=%d\nB=%d\n', R.seed, N, K, B);
+% Controle d'interface lu par mp2.exe --mode validate (indices MATLAB 1-bases)
+fprintf(fid, 'H_1_2=%.9g\nH_2_1=%.9g\nH_256_32=%.9g\nSUM_H=%.9g\n', R.H(1,2), R.H(2,1), R.H(N,K), sum(R.H(:)));
 fclose(fid);
 fprintf('Donnees ecrites dans %s (B = %d)\n', sortie, B);

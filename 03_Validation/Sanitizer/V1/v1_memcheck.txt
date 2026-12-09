@@ -1,0 +1,56 @@
+========= COMPUTE-SANITIZER
+====================================
+GEI1084 - MINI PROJET II
+CUDA V1 - NSE2 GENERIQUE
+TEAM = 05
+MP2_TOKEN = MP2-CAC3D96B
+SEED = 1906604014
+MODE = VALIDATION MATLAB
+====================================
+sentinelle.bin : OK (4 x 3)
+SENTINELLE : PASS
+A.bin : OK (32 x 32)
+Dinv.bin : OK (32 x 32)
+T1.bin : OK (32 x 32)
+T2.bin : OK (32 x 32)
+Ainv2.bin : OK (32 x 32)
+
+Decomposition A = D + E : OK
+Allocation GPU : OK
+Transfert H2D : OK
+Execution CUDA : OK
+Transfert D2H : OK
+Liberation GPU : OK
+
+Matrice : Dinv
+Erreur max : 3.5198001198e-10
+RMSE       : 2.5112353251e-11
+Erreur L2 relative : 3.6505539846e-08
+Statut : PASS
+
+Matrice : T1
+Erreur max : 1.5631884648e-08
+RMSE       : 2.9111902456e-09
+Erreur L2 relative : 4.9612050009e-08
+Statut : PASS
+
+Matrice : T2
+Erreur max : 6.9763599628e-11
+RMSE       : 1.4786429898e-11
+Erreur L2 relative : 6.5277848480e-08
+Statut : PASS
+
+Matrice : Ainv2
+Erreur max : 3.5198001198e-10
+RMSE       : 2.9142216713e-11
+Erreur L2 relative : 4.0238370494e-08
+Statut : PASS
+
+Exportation : Ainv2_V1.bin : OK
+
+====================================
+VALIDATION MATLAB/CUDA : PASS
+v1_validation.csv : OK
+====================================
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors

@@ -1,0 +1,79 @@
+GEI1084 - Mini-projet 2 - Equipe 05
+Information sur le depot
+========================================================================
+
+1. IDENTIFICATION
+------------------------------------------------------------------------
+Depot          : https://github.com/KOUTCHADE/GEI1084_MP2_TEAM_05
+Equipe         : 05
+MP2_TOKEN      : MP2-CAC3D96B
+SEED           : 1906604014
+Session        : automne 2026
+Cours          : GEI1084, Architecture des ordinateurs et calcul accelere
+
+
+2. BRANCHES
+------------------------------------------------------------------------
+Branches existantes :
+
+main            integration des parties
+sections-1-3    sections 1 a 3 du rapport, reference MATLAB figee, identite
+V2              reconception par structure diagonale, section 5
+
+Les branches des sections 4, 6 et 7 (V1, V3, V4) seront ajoutees par leurs
+auteurs.
+
+Chaque branche n'ecrit que dans les sous-dossiers de son perimetre, pour
+que l'integration dans main se fasse sans conflit :
+
+    sections-1-3  ->  01_Report/sections_1-3/, 05_Reproducibility/
+    V2            ->  01_Report/section_5/, 02_CUDA/V2/,
+                      03_Validation/*/V2/, 04_Performance/*/V2/
+
+Les fichiers de racine (README.md, .gitignore) et 06_BCAPG/ sont partages.
+Ils sont modifies par une seule personne a la fois, pour la meme raison.
+
+
+3. CONTENU EXCLU
+------------------------------------------------------------------------
+.gitignore ecarte :
+    .vs/ x64/ Debug/ Release/      caches et sorties Visual Studio
+    *.exe *.obj *.pdb *.ilk        binaires de compilation
+    *.exp *.lib
+    *.asv                          sauvegardes MATLAB
+
+Ne sont pas verses au depot :
+    - le script MATLAB d'origine de l'enseignant et la presentation
+      PowerPoint fournie, qui sont des ressources de cours ;
+    - les huit chiffres du code permanent servant a deriver MP2_TOKEN et
+      SEED. Ils sont fournis a l'execution par la variable d'environnement
+      GEI1084_PC8 et ne sont ecrits dans aucun fichier remis.
+
+Les profils Nsight Compute sont verses sous trois formes : le rapport
+.ncu-rep lui-meme, l'export CSV brut de la page Raw, et un tableau de
+synthese des douze noyaux.
+
+
+4. TAILLE ET FORMATS
+------------------------------------------------------------------------
+Sources CUDA et C++      .cu .h .cpp        UTF-8, fins de ligne CRLF
+Scripts de construction  .bat               CRLF
+Donnees de reference     .bin + .hdr        double, ordre column-major
+Mesures                  .csv               separateur virgule, point decimal
+Rapport                  .docx + .pdf
+
+
+5. TRACABILITE
+------------------------------------------------------------------------
+La correspondance entre chaque tache de l'enonce et le fichier qui en
+porte la preuve est donnee dans :
+    06_BCAPG/MP2_Task_Outcome_Traceability_Matrix.csv
+    06_BCAPG/grading_evidence_submission_map.csv
+
+
+6. A COMPLETER PAR L'EQUIPE AVANT LA REMISE
+------------------------------------------------------------------------
+    - noms et perimetres exacts des quatre membres (section 2 ci-dessus
+      donne les branches, pas les personnes) ;
+    - existence et perimetre d'une branche V4 ;
+    - date et identifiant du commit d'integration final sur main.

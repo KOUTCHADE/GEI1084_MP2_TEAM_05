@@ -1,0 +1,6 @@
+Compute Sanitizer, RTX 2080 Ti (labo), CUDA 11.2, mp2.exe --mode v4 (1 repetition par configuration).
+memcheck, initcheck, synccheck : 0 erreur.
+racecheck en mode v4 (JOB + CHUNK) : 162 "Internal Sanitizer Error (Unable to allocate enough memory)" ;
+l'outil n'a pas pu suivre les lancements concurrents du mode JOB : ce ne sont pas des conflits d'acces.
+racecheck relance sur un lancement du lot B = 128 (mp2.exe --mode profile --version v4) :
+racecheck_V4_lot.txt -> RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings).

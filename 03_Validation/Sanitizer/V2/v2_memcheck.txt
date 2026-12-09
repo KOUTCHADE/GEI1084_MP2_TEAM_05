@@ -1,0 +1,75 @@
+========= COMPUTE-SANITIZER
+====================================
+GEI1084 - MINI PROJET II
+CUDA V2 - NSE2 STRUCTURE DIAGONALE
+TEAM = 05
+MP2_TOKEN = MP2-CAC3D96B
+SEED = 1906604014
+MODE = VALIDATION MATLAB
+====================================
+
+[1] Reference MATLAB figee
+  sentinelle.bin : OK (4 x 3)
+  SENTINELLE : PASS
+  A.bin : OK (32 x 32)
+  Dinv.bin : OK (32 x 32)
+  T1.bin : OK (32 x 32)
+  T2.bin : OK (32 x 32)
+  Ainv2.bin : OK (32 x 32)
+
+[2] Decomposition A = D + E
+  OK
+
+[3] Allocation GPU
+  Matrices N x N : 4096 octets chacune
+  Vecteur dinv   : 128 octets
+
+[4] Execution des trois chaines
+  V1  : 4 noyaux, chaine generique
+  V2A : 4 noyaux, D^-1 matrice
+  V2B : 4 noyaux, D^-1 vecteur
+
+[5] Validation (tolerance absolue 1.0e-06)
+
+  -- V2A contre MATLAB --
+  V2A_Dinv_vs_MATLAB      E_max = 3.520e-10   E_rel,F = 3.651e-08   PASS
+  V2A_T1_vs_MATLAB        E_max = 1.563e-08   E_rel,F = 4.961e-08   PASS
+  V2A_T2_vs_MATLAB        E_max = 6.976e-11   E_rel,F = 6.528e-08   PASS
+  V2A_Ainv2_vs_MATLAB     E_max = 3.520e-10   E_rel,F = 4.024e-08   PASS
+
+  -- V2B contre MATLAB --
+  V2B_Dinv_vs_MATLAB      E_max = 3.520e-10   E_rel,F = 3.651e-08   PASS
+  V2B_T1_vs_MATLAB        E_max = 1.563e-08   E_rel,F = 4.961e-08   PASS
+  V2B_T2_vs_MATLAB        E_max = 6.976e-11   E_rel,F = 6.528e-08   PASS
+  V2B_Ainv2_vs_MATLAB     E_max = 3.520e-10   E_rel,F = 4.024e-08   PASS
+
+  -- V2A contre V1 (doit etre exactement nul) --
+  V2A_Dinv_vs_V1          E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+  V2A_T1_vs_V1            E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+  V2A_T2_vs_V1            E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+  V2A_Ainv2_vs_V1         E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+
+  -- V2B contre V1 --
+  V2B_Dinv_vs_V1          E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+  V2B_T1_vs_V1            E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+  V2B_T2_vs_V1            E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+  V2B_Ainv2_vs_V1         E_max = 0.000e+00   E_rel,F = 0.000e+00   PASS
+
+  Critere : E_max <= 1.0e-06 (tolerance absolue, identique a V1 pour que la comparaison soit
+  directe). Les erreurs observees contre MATLAB sont de l'ordre de 1e-08,
+  soit le niveau de l'epsilon machine du float (1,19e-07) : V2 est exacte
+  a la precision du type. Contre V1, l'ecart est nul au bit pres, parce que
+  les 31 termes supprimes de chaque somme etaient des zeros exacts.
+
+  v2_validation.csv : ecrit
+
+[6] Chronometrage : ignore (mode validate)
+
+[7] Export du resultat
+  Organisation exportee : V2B (identique au bit pres a V2A et a V1)
+  Ainv2_V2.bin : exporte
+
+============================================
+VALIDATION V2 : PASS
+============================================
+========= ERROR SUMMARY: 0 errors

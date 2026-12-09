@@ -1,0 +1,5 @@
+quantity,max_abs_error,relative_frobenius_error,status
+A^-1_(2) V3-F2 fusionne vs MATLAB,1.402535e-09,2.058318e-07,PASS
+A^-1_(2) V3-F2 fusionne vs V2,0.000000e+00,0.000000e+00,PASS
+A^-1_(2) V3-F1 (Gram + NSE2) vs MATLAB,1.402535e-09,2.058318e-07,PASS
+A^-1_(2) V3-F1 vs V2,0.000000e+00,0.000000e+00,PASS

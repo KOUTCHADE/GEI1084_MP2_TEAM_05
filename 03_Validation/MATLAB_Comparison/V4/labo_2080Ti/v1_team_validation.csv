@@ -1,0 +1,6 @@
+quantity,max_abs_error,relative_frobenius_error,status
+D^-1 inverse_diagonal vs MATLAB,1.402535e-09,1.766793e-07,PASS
+T1 = D^-1 E mm_k1_element vs MATLAB,9.854358e-08,3.323551e-07,PASS
+T2 = T1 D^-1 mm_k1_element vs MATLAB,4.065146e-10,3.810660e-07,PASS
+A^-1_(2) matrix_subtract vs MATLAB,1.402535e-09,2.058318e-07,PASS
+A^-1_(2) V1 equipe vs V1,0.000000e+00,0.000000e+00,PASS

@@ -1,0 +1,3 @@
+quantity,max_abs_error,relative_frobenius_error,status
+V3_Ainv2_vs_MATLAB,3.519800e-10,4.023837e-08,PASS
+V3_Ainv2_vs_V2B,0.000000e+00,0.000000e+00,PASS
