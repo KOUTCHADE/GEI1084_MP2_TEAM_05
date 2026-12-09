@@ -1,0 +1,64 @@
+GEI1084 - Mini-projet 2 - Equipe 05
+Instructions de construction
+========================================================================
+
+Portee de ce fichier : chaine V2 (02_CUDA/V2).
+Les sections V1, V3 et V4 sont a completer par leurs auteurs.
+
+
+1. OUTILS REQUIS
+------------------------------------------------------------------------
+CUDA Toolkit 11.2
+    Chemin attendu par les scripts :
+    C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.2
+    Si le toolkit est ailleurs, modifier la ligne CUDA_PATH en tete de
+    build_v2.bat et de run_v2.bat.
+
+Visual Studio 2019, charge de travail "Desktop development with C++"
+    nvcc appelle cl.exe. Il faut donc ouvrir une invite deja configuree :
+    menu Demarrer > "x64 Native Tools Command Prompt for VS 2019".
+    Une invite cmd ordinaire echoue avec "cl.exe introuvable".
+
+GPU de capacite de calcul 7.5 (Turing)
+    build_v2.bat compile avec -arch=sm_75. Sur une autre generation,
+    remplacer 75 par la capacite du GPU vise.
+
+
+2. CONSTRUIRE
+------------------------------------------------------------------------
+    set GEI1084_PC8=<les huit chiffres>
+    cd 02_CUDA\V2
+    build_v2.bat
+
+La variable GEI1084_PC8 ne sert qu'a afficher MP2_TOKEN et SEED au
+lancement. Si elle n'est pas definie, la construction et l'execution se
+font quand meme et le programme le signale.
+
+Resultat attendu : v2.exe dans le meme dossier, aucun avertissement.
+
+
+3. UNITES DE COMPILATION
+------------------------------------------------------------------------
+    host_main_v2.cpp           hote, trois chaines, protocole de mesure
+    NSE_V2_Scaling.cu          noyaux de mise a l'echelle, V2A et V2B
+    NSE_InverseDiagonale.cu    noyau 1, repris de V1
+    NSE_Subtract.cu            noyau 4, repris de V1
+    MM_K1_Element.cu           produit matriciel generique, chaine V1
+
+En-tetes : NSE_V2.h, NSE_V1.h, cuda_helpers.h, MP2_identity.h
+
+
+4. ERREURS DE CONSTRUCTION FREQUENTES
+------------------------------------------------------------------------
+"cl.exe introuvable"
+    L'invite n'est pas celle de Visual Studio. Voir section 1.
+
+"nvcc fatal : Cannot find compiler 'cl.exe' in PATH"
+    Meme cause.
+
+"unsupported Microsoft Visual Studio version"
+    CUDA 11.2 n'accepte pas les versions de MSVC posterieures a VS 2019.
+    Utiliser l'invite de VS 2019 et non celle de VS 2022.
+
+"identifier __syncthreads is undefined" dans un .cpp
+    Un noyau a ete place dans un fichier .cpp au lieu d'un .cu.

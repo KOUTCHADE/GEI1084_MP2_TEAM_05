@@ -1,0 +1,13 @@
+MP2_TOKEN,SEED,chain,kernel,grid,block,duration_us,registers_per_thread,achieved_occupancy_pct,memory_throughput_pct,sm_throughput_pct,global_load_sectors,global_load_requests,sectors_per_request,l1_sector_hit_rate_pct
+MP2-CAC3D96B,1906604014,V1,inverse_diagonal,"2,2,1",,2.24,16,24.63,1.11,0.13,32,16,2.00,16.67
+MP2-CAC3D96B,1906604014,V1,mm_k1_element,"2,2,1",,4.96,49,25.20,0.79,0.79,4096,2048,2.00,84.85
+MP2-CAC3D96B,1906604014,V1,mm_k1_element,"2,2,1",,5.50,49,23.54,1.35,1.35,4096,2048,2.00,84.85
+MP2-CAC3D96B,1906604014,V1,matrix_subtract,"2,2,1",,4.29,16,24.08,1.37,0.16,256,64,4.00,0.00
+MP2-CAC3D96B,1906604014,V2A,inverse_diagonal,"2,2,1",,4.16,16,23.41,0.72,0.13,32,16,2.00,16.67
+MP2-CAC3D96B,1906604014,V2A,scale_rows_by_diag,"2,2,1",,4.26,16,23.62,0.92,0.16,192,64,3.00,0.00
+MP2-CAC3D96B,1906604014,V2A,scale_cols_by_diag,"2,2,1",,4.32,16,24.99,0.69,0.16,640,64,10.00,58.33
+MP2-CAC3D96B,1906604014,V2A,matrix_subtract,"2,2,1",,2.18,16,24.47,1.11,0.08,256,64,4.00,0.00
+MP2-CAC3D96B,1906604014,V2B,inverse_diagonal_vector,"1,1,1",,2.21,16,14.06,1.58,0.01,32,1,32.00,0.00
+MP2-CAC3D96B,1906604014,V2B,scale_rows_by_vec,"2,2,1",,2.18,16,24.57,1.01,0.16,160,64,2.50,8.33
+MP2-CAC3D96B,1906604014,V2B,scale_cols_by_vec,"2,2,1",,2.18,16,24.41,1.02,0.08,192,64,3.00,17.50
+MP2-CAC3D96B,1906604014,V2B,ainv2_from_vec,"2,2,1",,2.18,16,24.30,0.99,0.08,144,48,3.00,4.41
