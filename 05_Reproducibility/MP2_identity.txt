@@ -1,0 +1,39 @@
+MP2_TOKEN = MP2-CAC3D96B
+SEED = 1906604014
+TEAM = 05
+
+Do NOT include the original 8-digit permanent-code portion.
+
+------------------------------------------------------------------------
+Regle de derivation (MP2_TOKEN / SEED)
+------------------------------------------------------------------------
+Entree : les 8 chiffres numeriques du code permanent, fournis localement
+par la variable d'environnement GEI1084_PC8. Cette valeur n'est jamais
+inscrite dans un fichier remis.
+
+1. Hachage FNV-1a 32 bits sur les 8 caracteres ASCII :
+     h = 2166136261
+     pour chaque caractere c : h = h XOR c ; h = (h * 16777619) mod 2^32
+2. SEED      = (h XOR 0xBB67AE85) AND 0x7FFFFFFF      (entier sur 31 bits)
+3. MP2_TOKEN = "MP2-" suivi de h en hexadecimal majuscule sur 8 caracteres
+
+Choix de la constante : meme schema que l'identite du Lab 6, qui utilise
+0x6A09E667 (premier mot des valeurs initiales de SHA-256). MP2 utilise le
+mot suivant, 0xBB67AE85, pour que la SEED de MP2 soit differente de celle
+du Lab 6 tout en restant justifiable. Le masque 0x7FFFFFFF garde une
+graine positive, acceptee par rng() en MATLAB.
+
+Implementations :
+  - CUDA/C++ : mp2_identity.h (mp2_identity_from_env, mp2_print_identity,
+    sortie "MP2_TOKEN=...,SEED=...")
+  - MATLAB   : mp2_identity.m ; dans le script de reference, avant tout
+    tirage aleatoire : [token, seed] = mp2_identity(); rng(seed, 'twister');
+
+Vecteur de test (code fictif 12345678, pas un vrai code permanent) :
+  MP2_TOKEN = MP2-0AA8ABCD
+  SEED      = 835650888
+Les deux implementations donnent ce resultat.
+
+Realisation figee : la SEED fixe le canal H, les symboles transmis et le
+bruit de la reference MATLAB. Les comparaisons MATLAB/CUDA utilisent les
+donnees exportees de cette realisation.
