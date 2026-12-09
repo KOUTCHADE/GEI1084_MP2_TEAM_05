@@ -1,0 +1,4 @@
+[49688] mp2.exe@127.0.0.1
+  v3_fused_gram_nse2(const float *, float *) (128, 1, 1)x(32, 32, 1), Context 1, Stream 7, Device 0, CC 8.9
+    Section: GPU Speed Of Light Throughput
+bad conversion
