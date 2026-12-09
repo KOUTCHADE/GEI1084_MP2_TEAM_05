@@ -1,0 +1,7 @@
+MP2_TOKEN=MP2-CAC3D96B,SEED=1906604014,NBS=256,K=32,B=128
+[V4 JOB  ] S=1 B=128 : PASS  T=3.6144 ms (sd 0.1994, min 3.2563)  Theta=35414 instances/s  maxRel=3.56e-07
+[V4 JOB  ] S=2 B=128 : PASS  T=2.6677 ms (sd 1.1380, min 2.1760)  Theta=47981 instances/s  maxRel=3.56e-07
+[V4 JOB  ] S=4 B=128 : PASS  T=2.0557 ms (sd 0.1544, min 1.7688)  Theta=62264 instances/s  maxRel=3.56e-07
+[V4 CHUNK] S=1 B=128 : PASS  T=0.5498 ms (sd 0.0183, min 0.5157)  Theta=232826 instances/s  maxRel=3.56e-07
+[V4 CHUNK] S=2 B=128 : PASS  T=0.5653 ms (sd 0.0128, min 0.5428)  Theta=226413 instances/s  maxRel=3.56e-07
+[V4 CHUNK] S=4 B=128 : PASS  T=0.7124 ms (sd 0.0650, min 0.6724)  Theta=179669 instances/s  maxRel=3.56e-07

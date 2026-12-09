@@ -1,0 +1,5 @@
+========= COMPUTE-SANITIZER
+MP2_TOKEN=MP2-CAC3D96B,SEED=1906604014,NBS=256,K=32,B=128
+[V4 JOB  ] S=4 B=128 : PASS  T=22066.4199 ms (sd 0.0000, min 22066.4199)  Theta=6 instances/s  maxRel=3.56e-07
+[V4 CHUNK] S=4 B=128 : PASS  T=7899.1138 ms (sd 0.0000, min 7899.1138)  Theta=16 instances/s  maxRel=3.56e-07
+========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)

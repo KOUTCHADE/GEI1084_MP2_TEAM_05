@@ -1,0 +1,9 @@
+========= COMPUTE-SANITIZER
+MP2_TOKEN=MP2-CAC3D96B,SEED=1906604014,NBS=256,K=32,B=128
+[V4 JOB  ] S=1 B=128 : PASS  T=129.7326 ms (sd 0.0000, min 129.7326)  Theta=987 instances/s  maxRel=3.56e-07
+[V4 JOB  ] S=2 B=128 : PASS  T=67.4028 ms (sd 0.0000, min 67.4028)  Theta=1899 instances/s  maxRel=3.56e-07
+[V4 JOB  ] S=4 B=128 : PASS  T=36.1892 ms (sd 0.0000, min 36.1892)  Theta=3537 instances/s  maxRel=3.56e-07
+[V4 CHUNK] S=1 B=128 : PASS  T=11.4845 ms (sd 0.0000, min 11.4845)  Theta=11145 instances/s  maxRel=3.56e-07
+[V4 CHUNK] S=2 B=128 : PASS  T=12.8293 ms (sd 0.0000, min 12.8293)  Theta=9977 instances/s  maxRel=3.56e-07
+[V4 CHUNK] S=4 B=128 : PASS  T=14.1081 ms (sd 0.0000, min 14.1081)  Theta=9073 instances/s  maxRel=3.56e-07
+========= ERROR SUMMARY: 0 errors
