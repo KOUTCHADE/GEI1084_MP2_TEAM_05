@@ -1,0 +1,33 @@
+MP2_TOKEN=MP2-CAC3D96B,SEED=1906604014,NBS=256,K=32,B=128
+[sweep JOB  ] B=    1 S=1 : PASS T=0.3649 ms  364.885 us/instance
+[sweep CHUNK] B=    1 S=1 : PASS T=0.3678 ms  367.807 us/instance
+[sweep JOB  ] B=    8 S=1 : PASS T=3.9048 ms  488.105 us/instance
+[sweep JOB  ] B=    8 S=2 : PASS T=1.3083 ms  163.533 us/instance
+[sweep JOB  ] B=    8 S=4 : PASS T=0.5185 ms  64.808 us/instance
+[sweep CHUNK] B=    8 S=1 : PASS T=0.2589 ms  32.362 us/instance
+[sweep CHUNK] B=    8 S=2 : PASS T=0.3550 ms  44.379 us/instance
+[sweep CHUNK] B=    8 S=4 : PASS T=0.5247 ms  65.589 us/instance
+[sweep JOB  ] B=   32 S=1 : PASS T=16.9420 ms  529.436 us/instance
+[sweep JOB  ] B=   32 S=2 : PASS T=6.7986 ms  212.457 us/instance
+[sweep JOB  ] B=   32 S=4 : PASS T=1.5661 ms  48.941 us/instance
+[sweep CHUNK] B=   32 S=1 : PASS T=0.3727 ms  11.646 us/instance
+[sweep CHUNK] B=   32 S=2 : PASS T=0.3841 ms  12.004 us/instance
+[sweep CHUNK] B=   32 S=4 : PASS T=0.4938 ms  15.431 us/instance
+[sweep JOB  ] B=  128 S=1 : PASS T=69.0662 ms  539.580 us/instance
+[sweep JOB  ] B=  128 S=2 : PASS T=31.3918 ms  245.248 us/instance
+[sweep JOB  ] B=  128 S=4 : PASS T=7.1304 ms  55.706 us/instance
+[sweep CHUNK] B=  128 S=1 : PASS T=0.7890 ms  6.164 us/instance
+[sweep CHUNK] B=  128 S=2 : PASS T=0.6673 ms  5.213 us/instance
+[sweep CHUNK] B=  128 S=4 : PASS T=0.8901 ms  6.954 us/instance
+[sweep JOB  ] B=  512 S=1 : PASS T=334.3339 ms  652.996 us/instance
+[sweep JOB  ] B=  512 S=2 : PASS T=177.6531 ms  346.979 us/instance
+[sweep JOB  ] B=  512 S=4 : PASS T=64.2822 ms  125.551 us/instance
+[sweep CHUNK] B=  512 S=1 : PASS T=6.8300 ms  13.340 us/instance
+[sweep CHUNK] B=  512 S=2 : PASS T=6.1592 ms  12.030 us/instance
+[sweep CHUNK] B=  512 S=4 : PASS T=1.8593 ms  3.632 us/instance
+[sweep JOB  ] B= 2048 S=1 : PASS T=2539.1722 ms  1239.830 us/instance
+[sweep JOB  ] B= 2048 S=2 : PASS T=1215.9508 ms  593.726 us/instance
+[sweep JOB  ] B= 2048 S=4 : PASS T=252.7471 ms  123.412 us/instance
+[sweep CHUNK] B= 2048 S=1 : PASS T=13.0261 ms  6.360 us/instance
+[sweep CHUNK] B= 2048 S=2 : PASS T=7.8832 ms  3.849 us/instance
+[sweep CHUNK] B= 2048 S=4 : PASS T=7.6218 ms  3.722 us/instance

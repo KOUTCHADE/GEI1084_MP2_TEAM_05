@@ -1,0 +1,14 @@
+GPU=NVIDIA GeForce RTX 2080 Ti
+CC=7.5
+SM=68
+maxThreadsPerBlock=1024
+maxThreadsPerSM=1024
+sharedMemPerBlock_KB=48
+sharedMemPerSM_KB=64
+regsPerSM=65536
+L2_MB=5.5
+asyncEngineCount=2
+concurrentKernels=1
+memBusWidth_bits=352
+CUDA_runtime=11020
+CUDA_driver=12020

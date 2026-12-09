@@ -1,0 +1,4 @@
+streams,batch_size,total_time_ms,throughput_cases_per_s,max_error,status
+1,128,79.77798,1604.5,3.348425e-09,PASS
+2,128,35.53118,3602.5,3.348425e-09,PASS
+4,128,16.66117,7682.5,3.348425e-09,PASS

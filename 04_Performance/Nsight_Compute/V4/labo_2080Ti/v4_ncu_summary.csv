@@ -1,0 +1,2 @@
+MP2_TOKEN,SEED,gpu,kernel,grid,block,duration_us,registers_per_thread,static_shared_KB_per_block,waves_per_SM,theoretical_occupancy_pct,achieved_occupancy_pct,sm_throughput_pct,memory_throughput_pct,l1tex_sol_pct,l2_sol_pct,dram_sol_pct,limiting_factor
+MP2-CAC3D96B,1906604014,RTX 2080 Ti (CC 7.5),v3_fused_gram_nse2 (lot B=128),128,"32x32",60.96,29,32.90,1.88,100,99.81,79.73,79.73,88.62,4.40,10.64,"memoire partagee : 1 bloc/SM (32,9 Ko) ; charge L1/partagee 88,6 %"

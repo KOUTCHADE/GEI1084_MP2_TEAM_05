@@ -1,0 +1,7 @@
+quantity,max_abs_error,relative_frobenius_error,status
+d = diag(D^-1) (vecteur 32) vs MATLAB,1.402535e-09,1.766793e-07,PASS
+T1 = D^-1 E vs MATLAB,9.854358e-08,3.323551e-07,PASS
+T2 = T1 D^-1 vs MATLAB,4.065146e-10,3.810660e-07,PASS
+A^-1_(2) vs MATLAB,1.402535e-09,2.058318e-07,PASS
+A^-1_(2) V2 vs V1,0.000000e+00,0.000000e+00,PASS
+A^-1_(2) V2 alternative 1 fil/ligne vs MATLAB,1.402535e-09,2.058318e-07,PASS
