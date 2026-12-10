@@ -1,0 +1,6 @@
+Member,V1,V2,V3,V4,Validation,Analysis,Report,Repository,Integration_notes
+Rodrigue Koutchadé,C,—,—,C,P,P,P,P,"Référence MATLAB et identité ; version V1 de mise au point (double) transmise au responsable V1 ; campagne labo V4 et adaptation du banc à CUDA 11.2 ; SYS.1 ; fusion des branches ; §IX-X, §XIV-XVIII"
+Andre Kevin Omouala,P,—,—,—,C,C,C,C,V1 (projet CudaRuntime1) ; validation et memcheck ; mesures à refaire selon le protocole commun
+Caleb Kalamata Katambwe,—,P,—,—,C,C,C,C,"V2A/V2B ; validation ; memcheck, racecheck, synccheck ; Nsight Compute ; section 5"
+Raissa Fatah Djappi,—,—,P,—,C,C,C,C,V3 à deux noyaux (nse2_fused) ; validation contre MATLAB et V2 ; Nsight Compute ; section 6
+Assoumou Faustin Koffi,C,C,C,P,C,C,C,C,"V4 (lots, flux, événements) ; banc mp2.exe incluant ses propres variantes V1-V3 utilisées pour la mesure commune ; section 7"

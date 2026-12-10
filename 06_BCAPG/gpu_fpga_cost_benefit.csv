@@ -1,0 +1,10 @@
+Criterion,Scenario_assumption,GPU_assessment,FPGA_assessment,Evidence_or_source,Sensitivity_note,Decision_effect
+C_acq (acquisition),A : matériel existant ; B : N nœuds,A : nul (GPU du labo) ; B : une carte par nœud,A : carte à acheter ; B : une carte par nœud,Inventaire du labo,Le coût unitaire pèse surtout en B,A favorise le GPU
+C_dev (développement et vérification),"Équipe de 5, compétences CUDA",V1–V4 réalisées et validées pendant le projet,"Refonte complète, virgule fixe, nouvelle vérification",Historique du projet ; [1],Si l’effort de développement est fortement pondéré : GPU,Favorise le GPU
+C_tools (outils),Outils disponibles au labo,"CUDA, Nsight, Compute Sanitizer : gratuits",Outils du fabricant ; licence selon le composant visé,Documentation des outils,Faible influence,Neutre à GPU
+C_energy (énergie et thermique),B : 24 h/24 pendant 5 ans,"Carte de 250 W, bien utilisée seulement en lot (V4)","Pipeline dédié, consommation à estimer avec l’outil du fabricant",[6] ; ncu ; hypothèse FPGA à vérifier,Grand nombre de nœuds × années : terme dominant,Peut favoriser le FPGA en B
+C_maint (maintenance),Mises à jour logicielles,Pilotes et CUDA évoluent (incompatibilité STL constatée) ; re-réglage de B et S,"Bitstream figé, stable ; toute modification impose une resynthèse",Incident CUDA 11.2 au labo,Algorithme qui change souvent : GPU,Selon stabilité
+"C_upgrade (mise à niveau, requalification)",Changement de K ou de matériel,Recompilation + porte G0–G7,"Resynthèse, nouvelle fermeture de timing + porte G0–G7",Porte de validation §XIV.2,K variable : GPU,Favorise le GPU en A
+Performance mesurée,Même algorithme NSE2,164 490 à 275 367 inst./s (mesuré),Non mesurée dans ce projet,Tableaux 11–12,—,Seul le GPU est prouvé
+Déterminisme temporel,Exigence temps réel,Variance forte sous WDDM ; non garantie,Pipeline à latence fixe possible,Mesures WDDM ; [1],Exigence temps réel dure : FPGA,Favorise le FPGA en B
+Programmabilité et réutilisation,Évolution de l’algorithme,"Élevée (C++, mêmes noyaux pour V1–V4)",Faible à moyenne (HLS),Projet,—,Favorise le GPU
