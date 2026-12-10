@@ -1,0 +1,2 @@
+source,gpu,kernel,duration_us,grid_x,grid_y,grid_z,threads_per_block,registers_per_thread,theoretical_occupancy_pct,achieved_occupancy_pct,achieved_active_warps_per_sm,memory_throughput_GBps,max_bandwidth_pct,l1_tex_hit_rate_pct,l2_hit_rate_pct
+v3_profile.ncu-rep,RTX 2080 Ti,nse2_fused,2.94,2,2,1,256,16,100,24.52,7.85,3.89,0.83,23.86,81.73
