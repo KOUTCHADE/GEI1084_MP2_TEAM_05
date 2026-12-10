@@ -3,21 +3,32 @@ CUDA Toolkit = 11.2
 IDE/compiler = Visual Studio 2019 / MSVC 19.29
 Architecture = compute_75,sm_75
 
+Protocole commun de l'equipe = 20 repetitions de prechauffage non mesurees,
+200 repetitions mesurees, statistique publiee = mediane.
+
 Warm-up count =
   Chauffe globale : 4000 executions de chaine (16 000 lancements de noyau)
   avant toute mesure, pour porter le GPU en regime de frequences.
-  Mesure 1 : 50 executions de chaine supplementaires par chaine.
-  Mesure 2 : 5 repetitions d'echauffement par chaine.
+  Mesure 1 : 20 tours de prechauffage, non comptabilises.
+  Mesure 2 : 20 tours de prechauffage, non comptabilises.
 
 Measurement repetitions =
-  Mesure 1 : 1000 executions de chaine consecutives.
-  Mesure 2 : 50 repetitions, les trois chaines en alternance.
+  Mesure 1 : 200 tours mesures. A chaque tour, chaque chaine est chronometree
+    sur 20 executions enchainees, ce qui donne 200 echantillons par chaine.
+  Mesure 2 : 200 tours mesures, les trois chaines en alternance.
+
+Statistique publiee =
+  MEDIANE des 200 echantillons. La moyenne, l'ecart-type et le minimum sont
+  ecrits a cote dans v2_timing_summary.csv pour que la dispersion soit visible
+  et que le lecteur juge si l'ecart mesure est significatif. La mediane est
+  preferee a la moyenne parce qu'elle ecarte le tour aberrant au lieu de le
+  diluer.
 
 Timing boundaries =
   Mesure 1, "chaine enchainee", c'est la mesure publiee. Un seul couple
-    d'evenements CUDA autour de 1000 executions consecutives de la chaine,
+    d'evenements CUDA autour de 20 executions consecutives de la chaine,
     sans aucun evenement intermediaire. Les lancements se recouvrent comme
-    en service reel. Le temps rapporte est le total divise par 1000.
+    en service reel. Le temps rapporte est le total divise par 20.
   Mesure 2, "decomposition par etape", diagnostic uniquement. Un evenement
     avant la premiere etape et un apres chacun des quatre noyaux. A K = 32,
     un evenement intermediaire vide la file de lancement : chaque etape
@@ -28,15 +39,26 @@ Timing boundaries =
     comparaison porte exclusivement sur les noyaux.
   Les allocations sont faites une seule fois, hors de toute boucle mesuree.
 
-Notes =
+Alternance = point critique, etabli par la mesure a deux reprises
   Les trois chaines V1, V2A et V2B sont executees dans le MEME processus et,
-  pour la mesure 2, EN ALTERNANCE a chaque repetition. Une mesure sequentielle
-  penalisait la premiere chaine chronometree : le meme noyau d'inversion
-  diagonale donnait 20,6 us en V1 et 11,4 us en V2A, soit un facteur 1,8
-  purement artefactuel du a la montee en frequence du GPU. Apres correction,
-  ce meme noyau donne 21,5 us en V1 et 21,7 us en V2A, soit 0,9 pour cent
-  d'ecart. Ce controle est affiche a chaque execution et sert de garde-fou.
+  dans les DEUX mesures, EN ALTERNANCE a chaque tour.
 
+  Sur la decomposition par etape : mesurees sequentiellement, le meme noyau
+  d'inversion diagonale donnait 20,6 us en V1 et 11,4 us en V2A, soit un
+  facteur 1,8 purement artefactuel. Apres correction, ce meme noyau donne
+  21,5 us en V1 et 21,7 us en V2A, soit 0,9 pour cent d'ecart. Ce controle est
+  affiche a chaque execution et sert de garde-fou.
+
+  Sur la chaine enchainee, qui est la mesure publiee : une premiere version
+  mesurait V1 puis V2A puis V2B, chacune 1000 fois d'affilee. Le resultat
+  suivait alors l'ordre de mesure et non l'algorithme. Sur un poste, 33,5 puis
+  32,0 puis 31,8 us, amelioration reguliere ; sur un autre, 31,6 puis 34,9
+  puis 35,6 us, degradation reguliere. Le gain changeait de signe selon l'etat
+  thermique du GPU. L'alternance supprime ce biais : une derive de frequence
+  affecte les trois chaines du meme tour de facon identique et s'annule dans
+  le rapport des gains.
+
+Notes =
   Les noyaux 1 et 4 sont rigoureusement ceux de V1 dans les trois chaines :
   seuls les noyaux 2 et 3 changent.
 
@@ -44,5 +66,5 @@ Notes =
 
   Compute Sanitizer et Nsight Compute sont lances sur le mode "v2.exe validate",
   qui execute chaque chaine une seule fois, soit 12 noyaux. Ces outils verifient
-  la correction, pas la performance ; instrumenter les 67 000 lancements de la
-  phase de mesure n'apporterait aucune information supplementaire.
+  la correction, pas la performance ; instrumenter la phase de mesure complete
+  n'apporterait aucune information supplementaire.
