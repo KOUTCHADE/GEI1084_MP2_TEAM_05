@@ -14,7 +14,7 @@ Les huit chiffres d'entree ne figurent dans aucun fichier du depot.
 
 | Dossier | Contenu |
 |---|---|
-| `01_Report/` | Rapport final et sections individuelles |
+| `01_Report/` | Rapport final (PDF) et presentation de l'equipe |
 | `02_CUDA/V1 V2 V3 V4/` | Sources CUDA, un dossier par version |
 | `03_Validation/` | Comparaisons MATLAB, validation systeme, sanitizers |
 | `04_Performance/` | CUDA Events, Nsight Compute, debit V4 |
@@ -22,19 +22,19 @@ Les huit chiffres d'entree ne figurent dans aucun fichier du depot.
 | `06_BCAPG/` | Matrices et journaux exiges par la grille |
 | `07_Repository/` | Information sur le depot et les branches |
 
-## 2. Organisation des branches
+## 2. Equipe et branches
 
-Branches existantes :
+| Membre | Perimetre | Branche |
+|---|---|---|
+| Rodrigue Koutchade | Sections 1 a 3, SYS.1, analyse consolidee, decision, integration | `sections-1-3` |
+| Andre Kevin Omouala | V1 (implementation generique) | `v1` |
+| Caleb Kalamata Katambwe | V2 (structure diagonale) | `V2` |
+| Raissa Fatah Djappi | V3 (fusion) | `raissa_v3` |
+| Assoumou Faustin Koffi | V4 (plusieurs canaux, flux CUDA) | `MARC_V4_Traitement-de-plusieurs-canaux` |
 
-| Branche | Perimetre |
-|---|---|
-| `main` | Integration |
-| `sections-1-3` | Sections 1 a 3 du rapport, reference MATLAB, identite figee |
-| `V2` | Reconception exploitant la structure diagonale, section 5 |
-
-Chaque branche n'ecrit que dans les sous-dossiers de son perimetre, pour que
-l'integration dans `main` se fasse sans conflit. Les branches des sections 4,
-6 et 7 (V1, V3, V4) seront ajoutees par leurs auteurs selon la meme regle.
+Chaque branche n'ecrit que dans les sous-dossiers de son perimetre. Les cinq
+branches ont ete fusionnees dans `main` le 2026-12-09 ; `main` contient la
+version remise.
 
 ## 3. La chaine calculee
 
@@ -75,7 +75,7 @@ run_v2.bat
 ```
 
 Chaque version produit ses fichiers CSV de validation et de chronometrage,
-ainsi que les journaux des trois sanitizers et un profil Nsight Compute.
+ainsi que les journaux Compute Sanitizer et un profil Nsight Compute.
 Ces fichiers sont ensuite ranges dans `03_Validation/` et `04_Performance/`.
 
 ## 6. Ce qui n'est pas dans le depot

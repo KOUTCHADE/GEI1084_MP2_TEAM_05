@@ -12,26 +12,25 @@ Session        : automne 2026
 Cours          : GEI1084, Architecture des ordinateurs et calcul accelere
 
 
-2. BRANCHES
+2. EQUIPE ET BRANCHES
 ------------------------------------------------------------------------
-Branches existantes :
+main                                    integration ; version remise
+sections-1-3                            Rodrigue Koutchade : sections 1 a 3,
+                                        reference MATLAB figee, identite,
+                                        SYS.1, analyse consolidee, decision
+v1                                      Andre Kevin Omouala : V1
+V2                                      Caleb Kalamata Katambwe : V2
+raissa_v3                               Raissa Fatah Djappi : V3
+MARC_V4_Traitement-de-plusieurs-canaux  Assoumou Faustin Koffi : V4
 
-main            integration des parties
-sections-1-3    sections 1 a 3 du rapport, reference MATLAB figee, identite
-V2              reconception par structure diagonale, section 5
+Chaque branche n'ecrit que dans les sous-dossiers de son perimetre
+(02_CUDA/Vx, 03_Validation/*/Vx, 04_Performance/*/Vx). Les fichiers de
+racine (README.md, .gitignore), 01_Report/ et 06_BCAPG/ sont modifies par
+une seule personne a la fois.
 
-Les branches des sections 4, 6 et 7 (V1, V3, V4) seront ajoutees par leurs
-auteurs.
-
-Chaque branche n'ecrit que dans les sous-dossiers de son perimetre, pour
-que l'integration dans main se fasse sans conflit :
-
-    sections-1-3  ->  01_Report/sections_1-3/, 05_Reproducibility/
-    V2            ->  01_Report/section_5/, 02_CUDA/V2/,
-                      03_Validation/*/V2/, 04_Performance/*/V2/
-
-Les fichiers de racine (README.md, .gitignore) et 06_BCAPG/ sont partages.
-Ils sont modifies par une seule personne a la fois, pour la meme raison.
+Integration : les cinq branches ont ete fusionnees dans main par
+git merge --no-ff le 2026-12-09. Le rapport final et les fichiers
+06_BCAPG ont ensuite ete ajoutes directement sur main.
 
 
 3. CONTENU EXCLU
@@ -41,26 +40,28 @@ Ils sont modifies par une seule personne a la fois, pour la meme raison.
     *.exe *.obj *.pdb *.ilk        binaires de compilation
     *.exp *.lib
     *.asv                          sauvegardes MATLAB
+    ~$*                            fichiers temporaires Office
 
 Ne sont pas verses au depot :
     - le script MATLAB d'origine de l'enseignant et la presentation
-      PowerPoint fournie, qui sont des ressources de cours ;
+      PowerPoint fournie, qui sont des ressources de cours ; seule la
+      version modifiee du script figure dans 05_Reproducibility/MATLAB/ ;
     - les huit chiffres du code permanent servant a deriver MP2_TOKEN et
       SEED. Ils sont fournis a l'execution par la variable d'environnement
       GEI1084_PC8 et ne sont ecrits dans aucun fichier remis.
 
-Les profils Nsight Compute sont verses sous trois formes : le rapport
-.ncu-rep lui-meme, l'export CSV brut de la page Raw, et un tableau de
-synthese des douze noyaux.
+Les profils Nsight Compute sont verses sous forme de rapport .ncu-rep
+lorsque disponible, d'export CSV et de tableau de synthese.
 
 
-4. TAILLE ET FORMATS
+4. FORMATS
 ------------------------------------------------------------------------
-Sources CUDA et C++      .cu .h .cpp        UTF-8, fins de ligne CRLF
-Scripts de construction  .bat               CRLF
+Sources CUDA et C++      .cu .h .cpp        UTF-8
+Scripts de construction  .bat
 Donnees de reference     .bin + .hdr        double, ordre column-major
+Donnees du banc V4       .f32 / .f64        ordre row-major (voir meta.txt)
 Mesures                  .csv               separateur virgule, point decimal
-Rapport                  .docx + .pdf
+Rapport                  .pdf
 
 
 5. TRACABILITE
@@ -69,11 +70,4 @@ La correspondance entre chaque tache de l'enonce et le fichier qui en
 porte la preuve est donnee dans :
     06_BCAPG/MP2_Task_Outcome_Traceability_Matrix.csv
     06_BCAPG/grading_evidence_submission_map.csv
-
-
-6. A COMPLETER PAR L'EQUIPE AVANT LA REMISE
-------------------------------------------------------------------------
-    - noms et perimetres exacts des quatre membres (section 2 ci-dessus
-      donne les branches, pas les personnes) ;
-    - existence et perimetre d'une branche V4 ;
-    - date et identifiant du commit d'integration final sur main.
+et dans le Tableau 49 (section XIX.4) du rapport.

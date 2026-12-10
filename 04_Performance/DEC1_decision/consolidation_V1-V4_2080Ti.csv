@@ -1,0 +1,9 @@
+version,variante,lancements_noyaux,stockage_temporaire_global,chaine_noyaux_mediane_us,chaine_noyaux_min_us,bout_en_bout_mediane_us,debit_instances_par_s,erreur_rel_Ainv2_vs_MATLAB,BER_EVM_systeme,source
+V1,generique (GEMM tuile Lab 6),5,"A, D^-1 dense, E, T1, T2 (5 x K^2)",92.2,29.1,322.3,"~3 100 (1/bout en bout)",2.06e-07,"0 / 16,170 % / 55,734 %",04_Performance/CUDA_Events/labo_2080Ti_V1-V4/timing_all_versions.csv
+V1,equipe (K1 element),6,"A, D^-1, E, T1, T2",196.3,34.5,282.8,"~3 500",2.06e-07,identique,idem
+V2,vecteur d^-1,4,"A, d (K), T1, T2",79.4,25.7,277.9,"~3 600",2.06e-07,identique,idem
+V2,alternative 1 fil/ligne,2,"A seulement",31.6,27.5,245.5,"~4 100",2.06e-07,identique,idem
+V3,F1 Gram + NSE2 depuis A,2,"A seulement",22.5,18.5,286.6,"~3 500",2.06e-07,identique,idem
+V3,F2 fusionne (Gram + NSE2),1,"aucun (H en memoire partagee, 32,9 Ko)",34.5,30.7,250.9,"~4 000",2.06e-07,identique,idem
+V4,F2 par lots CHUNK S=2 B=128,1 par flux,"lot H (B x 32 Ko) + lot sortie",778 (lot de 128) = 6,1 us/instance,607 (lot),—,164 490,2.06e-07 (3,56e-07 max sur le lot),identique,04_Performance/V4_Throughput/labo_2080Ti/v4_granularity_comparison.csv
+V4,meilleur balayage CHUNK S=4 B=512,1 par flux,idem,"1 859 (lot de 512) = 3,6 us/instance",1 818,—,275 367,idem,identique,04_Performance/V4_Throughput/labo_2080Ti/v4_batch_size_sweep.csv
