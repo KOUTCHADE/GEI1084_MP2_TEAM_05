@@ -30,8 +30,10 @@
 using namespace std;
 
 static const double TOLERANCE = 1e-6;   // tolerance absolue, identique a V1
-static const int    WARMUP    = 5;
-static const int    REPEAT    = 50;
+// Protocole de mesure commun a l'equipe : 20 repetitions de prechauffage non
+// mesurees, 200 repetitions mesurees, statistique publiee = mediane.
+static const int    WARMUP    = 20;
+static const int    REPEAT    = 200;
 
 // Identite figee de l'equipe, etablie a la section 3 du rapport et consignee
 // dans 05_Reproducibility/MP2_identity.txt. C'est elle qui fait foi pour toutes
@@ -230,11 +232,27 @@ static void runChain(Chain c, const Buffers& b, int N, cudaEvent_t* ev)
 //   intermediaire vide la file et chaque etape mesuree inclut la latence de
 //   lancement. C'est un diagnostic, pas une mesure de performance.
 //
-// Les trois chaines sont de plus mesurees EN ALTERNANCE a chaque repetition,
-// et non l'une apres l'autre. Une mesure sequentielle penalisait la premiere
-// chaine mesuree : le meme noyau d'inversion diagonale donnait 20,6 us en V1
-// et 11,4 us en V2A, soit un facteur 1,8 purement artefactuel du a la montee
-// en frequence du GPU. L'alternance annule cette derive.
+// Les DEUX mesures font alterner les trois chaines a chaque repetition, et non
+// l'une apres l'autre. Ce point n'est pas cosmetique, il a ete etabli par la
+// mesure a deux reprises.
+//
+// D'abord sur la decomposition par etape : mesurees sequentiellement, le meme
+// noyau d'inversion diagonale donnait 20,6 us en V1 et 11,4 us en V2A, soit un
+// facteur 1,8 purement artefactuel.
+//
+// Ensuite sur la chaine enchainee, qui est la mesure publiee. Elle a d'abord
+// ete ecrite en sequence, V1 puis V2A puis V2B, chacune 1000 fois d'affilee.
+// Le resultat suivait alors l'ordre de mesure et non l'algorithme : sur un
+// poste on obtenait 33,5 / 32,0 / 31,8 us, amelioration reguliere, et sur un
+// autre 31,6 / 34,9 / 35,6 us, degradation reguliere. Le gain changeait de
+// signe selon l'etat thermique du GPU. L'alternance supprime ce biais, car une
+// derive de frequence affecte alors les trois chaines du meme tour de facon
+// identique et s'annule dans le rapport des gains.
+//
+// La statistique publiee est la MEDIANE des repetitions mesurees, et non la
+// moyenne : elle ecarte le tour aberrant au lieu de le diluer. L'ecart-type,
+// le minimum et la moyenne sont ecrits a cote pour que la dispersion soit
+// visible et que le lecteur juge si l'ecart mesure est significatif.
 
 struct StageStats {
     vector<double> k1, k2, k3, k4;
@@ -243,6 +261,28 @@ struct StageStats {
 static double mean(const vector<double>& v)
 {
     return v.empty() ? 0.0 : accumulate(v.begin(), v.end(), 0.0) / v.size();
+}
+
+static double median(vector<double> v)
+{
+    if (v.empty()) return 0.0;
+    sort(v.begin(), v.end());
+    const size_t n = v.size();
+    return (n % 2 == 1) ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
+}
+
+static double stddev(const vector<double>& v)
+{
+    if (v.size() < 2) return 0.0;
+    const double m = mean(v);
+    double s = 0.0;
+    for (size_t i = 0; i < v.size(); ++i) s += (v[i] - m) * (v[i] - m);
+    return sqrt(s / (v.size() - 1));
+}
+
+static double minimum(const vector<double>& v)
+{
+    return v.empty() ? 0.0 : *min_element(v.begin(), v.end());
 }
 
 // Les quatre lancements, sans aucun evenement intermediaire.
@@ -278,27 +318,39 @@ static void stabilizeClocks(const Buffers& b, int N)
     CUDA_CHECK_LAUNCH();
 }
 
-// Mesure 1 : temps moyen d'une execution de chaine, lancements enchaines.
-static double timeChainPipelined(Chain c, const Buffers& b, int N, int reps)
+// Mesure 1 : chaine enchainee, les trois chaines EN ALTERNANCE.
+//
+// Un tour mesure successivement V1, V2A et V2B. Chaque mesure place un seul
+// couple d'evenements autour de "block" executions consecutives de la chaine,
+// sans aucun evenement intermediaire : les lancements se recouvrent comme en
+// service reel, ce qui est l'objet de cette mesure. On accumule WARMUP + REPEAT
+// tours et on ne retient que les REPEAT derniers.
+static void timeChainsInterleaved(const Buffers& b, int N, int block,
+                                  vector<double> out[3])
 {
     cudaEvent_t beg, end;
     CUDA_CHECK(cudaEventCreate(&beg));
     CUDA_CHECK(cudaEventCreate(&end));
 
-    for (int i = 0; i < 50; ++i) runChainNoEvents(c, b, N);
-    CUDA_CHECK(cudaDeviceSynchronize());
+    const Chain chains[3] = { CHAIN_V1, CHAIN_V2A, CHAIN_V2B };
 
-    CUDA_CHECK(cudaEventRecord(beg));
-    for (int i = 0; i < reps; ++i) runChainNoEvents(c, b, N);
-    CUDA_CHECK(cudaEventRecord(end));
-    CUDA_CHECK(cudaEventSynchronize(end));
+    for (int r = 0; r < WARMUP + REPEAT; ++r) {
+        for (int ci = 0; ci < 3; ++ci) {
+            CUDA_CHECK(cudaEventRecord(beg));
+            for (int i = 0; i < block; ++i) runChainNoEvents(chains[ci], b, N);
+            CUDA_CHECK(cudaEventRecord(end));
+            CUDA_CHECK(cudaEventSynchronize(end));
 
-    float ms = 0.0f;
-    CUDA_CHECK(cudaEventElapsedTime(&ms, beg, end));
+            float ms = 0.0f;
+            CUDA_CHECK(cudaEventElapsedTime(&ms, beg, end));
+            if (r >= WARMUP)
+                out[ci].push_back(static_cast<double>(ms) * 1000.0 / block);
+        }
+    }
+
     CUDA_CHECK(cudaEventDestroy(beg));
     CUDA_CHECK(cudaEventDestroy(end));
-
-    return static_cast<double>(ms) * 1000.0 / reps;   // microsecondes par chaine
+    CUDA_CHECK_LAUNCH();
 }
 
 // Mesure 2 : decomposition par etape, les trois chaines en alternance.
@@ -521,15 +573,17 @@ int main(int argc, char** argv)
         if (doTiming) {
             cout << "\n[6] Chronometrage\n";
 
-            const int PIPE_REPS = 1000;
+            const int PIPE_BLOCK = 20;   // executions enchainees par echantillon
 
             cout << "  Phase de chauffe globale (4000 chaines)...\n";
             stabilizeClocks(b, N);
 
-            // Mesure 1 : chaine enchainee, c'est la mesure a publier.
-            const double tV1  = timeChainPipelined(CHAIN_V1,  b, N, PIPE_REPS);
-            const double tV2A = timeChainPipelined(CHAIN_V2A, b, N, PIPE_REPS);
-            const double tV2B = timeChainPipelined(CHAIN_V2B, b, N, PIPE_REPS);
+            // Mesure 1 : chaine enchainee, en alternance. C'est la mesure publiee.
+            vector<double> pipe[3];
+            timeChainsInterleaved(b, N, PIPE_BLOCK, pipe);
+            const double tV1  = median(pipe[0]);
+            const double tV2A = median(pipe[1]);
+            const double tV2B = median(pipe[2]);
 
             // Mesure 2 : decomposition par etape, les trois chaines en alternance.
             ofstream tcsv("v2_timing.csv");
@@ -545,17 +599,26 @@ int main(int argc, char** argv)
 
             ofstream scsv("v2_timing_summary.csv");
             if (!scsv) throw runtime_error("Impossible de creer v2_timing_summary.csv");
-            scsv << "chain,chain_pipelined_us,speedup_vs_V1,"
-                 << "k1_us,k2_us,k3_us,k4_us,stage_sum_us,warmups,repetitions,pipelined_reps\n";
+            scsv << "chain,chain_median_us,chain_mean_us,chain_stddev_us,chain_min_us,"
+                 << "speedup_vs_V1,k1_us,k2_us,k3_us,k4_us,stage_sum_us,"
+                 << "warmups,repetitions,pipelined_block\n";
             scsv << fixed << setprecision(4);
 
-            cout << "\n  Mesure 1 : chaine enchainee, " << PIPE_REPS
-                 << " executions consecutives (mesure publiee)\n";
-            cout << "  " << left << setw(6) << "chaine"
-                 << right << setw(14) << "us / chaine" << setw(10) << "gain" << "\n";
+            cout << "\n  Mesure 1 : chaine enchainee, en alternance (mesure publiee)\n";
+            cout << "  " << WARMUP << " tours de prechauffage, " << REPEAT
+                 << " tours mesures, " << PIPE_BLOCK
+                 << " executions enchainees par echantillon\n";
+            cout << "  " << left << setw(6) << "chaine" << right
+                 << setw(12) << "mediane" << setw(12) << "moyenne"
+                 << setw(12) << "ecart-type" << setw(10) << "min"
+                 << setw(10) << "gain" << "   (us)\n";
             for (int i = 0; i < 3; ++i)
                 cout << "  " << left << setw(6) << chainName(chains[i]) << right << fixed
-                     << setprecision(3) << setw(14) << pipelined[i]
+                     << setprecision(3)
+                     << setw(12) << pipelined[i]
+                     << setw(12) << mean(pipe[i])
+                     << setw(12) << stddev(pipe[i])
+                     << setw(10) << minimum(pipe[i])
                      << setw(10) << tV1 / pipelined[i] << "\n";
 
             cout << "\n  Mesure 2 : decomposition par etape, en alternance (diagnostic)\n";
@@ -564,19 +627,20 @@ int main(int argc, char** argv)
                  << setw(10) << "k4" << setw(12) << "somme" << "  (us)\n";
 
             for (int i = 0; i < 3; ++i) {
-                const double sum = mean(st[i].k1) + mean(st[i].k2)
-                                 + mean(st[i].k3) + mean(st[i].k4);
+                const double sum = median(st[i].k1) + median(st[i].k2)
+                                 + median(st[i].k3) + median(st[i].k4);
 
                 scsv << chainName(chains[i]) << "," << pipelined[i] << ","
-                     << tV1 / pipelined[i] << ","
-                     << mean(st[i].k1) << "," << mean(st[i].k2) << ","
-                     << mean(st[i].k3) << "," << mean(st[i].k4) << "," << sum << ","
-                     << WARMUP << "," << REPEAT << "," << PIPE_REPS << "\n";
+                     << mean(pipe[i]) << "," << stddev(pipe[i]) << ","
+                     << minimum(pipe[i]) << "," << tV1 / pipelined[i] << ","
+                     << median(st[i].k1) << "," << median(st[i].k2) << ","
+                     << median(st[i].k3) << "," << median(st[i].k4) << "," << sum << ","
+                     << WARMUP << "," << REPEAT << "," << PIPE_BLOCK << "\n";
 
                 cout << "  " << left << setw(6) << chainName(chains[i]) << right << fixed
                      << setprecision(3)
-                     << setw(10) << mean(st[i].k1) << setw(10) << mean(st[i].k2)
-                     << setw(10) << mean(st[i].k3) << setw(10) << mean(st[i].k4)
+                     << setw(10) << median(st[i].k1) << setw(10) << median(st[i].k2)
+                     << setw(10) << median(st[i].k3) << setw(10) << median(st[i].k4)
                      << setw(12) << sum << "\n";
             }
             scsv.close();
