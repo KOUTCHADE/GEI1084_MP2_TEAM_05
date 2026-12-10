@@ -549,69 +549,94 @@ cout << "\nVALIDATION V3 : "
      << ((v3MatlabOk && v3V2Ok) ? "PASS" : "FAIL") << "\n";
 cout << "v3_validation.csv : ecrit\n";
 
-	if (v3MatlabOk && v3V2Ok) {
-    const int warmups = 4000;
-    const int repetitions = 1000;
+        if (doTiming && v3MatlabOk && v3V2Ok) {
+            const int warmups = 20;
+            const int repetitions = 200;
 
-    // V2B : inversion de la diagonale, deux produits et soustraction.
-    const auto runV2B = [&]() {
-        launch_inverse_diagonal_vector(b.d_D, b.d_dinv, N);
-        launch_scale_rows_by_vec(b.d_dinv, b.d_E, b.d_T1, N);
-        launch_scale_cols_by_vec(b.d_T1, b.d_dinv, b.d_T2, N);
-        launch_ainv2_from_vec(b.d_dinv, b.d_T2, b.d_Ainv2, N);
-    };
+            const auto runV2B = [&]() {
+                runChainNoEvents(CHAIN_V2B, b, N);
+            };
+            const auto runV3 = [&]() {
+                launch_inverse_diagonal_vector(b.d_D, b.d_dinv, N);
+                CUDA_CHECK(launch_nse2_fused(b.d_dinv, b.d_E, b.d_Ainv2, N));
+            };
 
-    // V3 : inversion de la diagonale et noyau fusionné.
-    const auto runV3 = [&]() {
-        launch_inverse_diagonal_vector(b.d_D, b.d_dinv, N);
-        CUDA_CHECK(launch_nse2_fused(b.d_dinv, b.d_E, b.d_Ainv2, N));
-    };
+            cudaEvent_t start, stop;
+            CUDA_CHECK(cudaEventCreate(&start));
+            CUDA_CHECK(cudaEventCreate(&stop));
 
-    cudaEvent_t start, stop;
-    CUDA_CHECK(cudaEventCreate(&start));
-    CUDA_CHECK(cudaEventCreate(&stop));
+            const auto collectChainUs = [&](const auto& run) {
+                for (int i = 0; i < warmups; ++i) {
+                    run();
+                }
+                CUDA_CHECK(cudaDeviceSynchronize());
 
-    const auto timeChainUs = [&](const auto& run) {
-        for (int i = 0; i < warmups; ++i) {
-            run();
+                vector<double> samples;
+                samples.reserve(repetitions);
+                for (int i = 0; i < repetitions; ++i) {
+                    CUDA_CHECK(cudaEventRecord(start));
+                    run();
+                    CUDA_CHECK(cudaEventRecord(stop));
+                    CUDA_CHECK(cudaEventSynchronize(stop));
+
+                    float elapsedMs = 0.0f;
+                    CUDA_CHECK(cudaEventElapsedTime(&elapsedMs, start, stop));
+                    samples.push_back(1000.0 * elapsedMs);
+                }
+                return samples;
+            };
+
+            const auto v2bSamples = collectChainUs(runV2B);
+            const auto v3Samples = collectChainUs(runV3);
+
+            CUDA_CHECK(cudaEventDestroy(start));
+            CUDA_CHECK(cudaEventDestroy(stop));
+
+            ofstream timingV3("v3_timing.csv");
+            if (!timingV3) {
+                throw runtime_error("Impossible de creer v3_timing.csv");
+            }
+
+            timingV3 << fixed << setprecision(6);
+            timingV3 << "chain,kernel_launches,stage,mean_us,sd_us,min_us,median_us,warmups,reps,validated\n";
+
+            const auto writeStats = [&](const char* chain, int kernels,
+                                        vector<double> samples) {
+                const double average = mean(samples);
+                double squaredDeviationSum = 0.0;
+                for (const double sample : samples) {
+                    const double deviation = sample - average;
+                    squaredDeviationSum += deviation * deviation;
+                }
+                const double sd = sqrt(squaredDeviationSum / (samples.size() - 1));
+
+                sort(samples.begin(), samples.end());
+                const size_t mid = samples.size() / 2;
+                const double median = (samples[mid - 1] + samples[mid]) / 2.0;
+
+                timingV3 << chain << ',' << kernels << ",CHAIN_kernels_only,"
+                         << average << ',' << sd << ',' << samples.front() << ','
+                         << median << ',' << warmups << ',' << samples.size()
+                         << ",PASS\n";
+                return median;
+            };
+
+            const double v2bMedian = writeStats("V2B", 4, v2bSamples);
+            const double v3Median = writeStats("V3", 2, v3Samples);
+            timingV3.close();
+            if (!timingV3) {
+                throw runtime_error("Impossible de terminer l'ecriture de v3_timing.csv");
+            }
+
+            cout << "\n-- Chronometrage V2B et V3 (20/200) --\n";
+            cout << fixed << setprecision(3);
+            cout << "V2B : " << v2bMedian << " us (mediane)\n";
+            cout << "V3  : " << v3Median << " us (mediane)\n";
+            if (v3Median > 0.0) {
+                cout << "Gain V2B/V3 : " << v2bMedian / v3Median << "x\n";
+            }
+            cout << "v3_timing.csv : ecrit\n";
         }
-        CUDA_CHECK(cudaDeviceSynchronize());
-
-        CUDA_CHECK(cudaEventRecord(start));
-        for (int i = 0; i < repetitions; ++i) {
-            run();
-        }
-        CUDA_CHECK(cudaEventRecord(stop));
-        CUDA_CHECK(cudaEventSynchronize(stop));
-
-        float elapsedMs = 0.0f;
-        CUDA_CHECK(cudaEventElapsedTime(&elapsedMs, start, stop));
-        return 1000.0 * elapsedMs / repetitions;
-    };
-
-    const double v2bUs = timeChainUs(runV2B);
-    const double v3Us = timeChainUs(runV3);
-    const double speedup = v2bUs / v3Us;
-
-    CUDA_CHECK(cudaEventDestroy(start));
-    CUDA_CHECK(cudaEventDestroy(stop));
-
-    ofstream timingV3("v3_timing.csv");
-    if (!timingV3) {
-        throw runtime_error("Impossible de creer v3_timing.csv");
-    }
-
-    timingV3 << "chain,kernels,mean_us,speedup_vs_V2B,warmups,repetitions\n";
-    timingV3 << "V2B,4," << v2bUs << ",1.0,"
-             << warmups << ',' << repetitions << '\n';
-    timingV3 << "V3,2," << v3Us << ',' << speedup << ','
-             << warmups << ',' << repetitions << '\n';
-
-    cout << "\n-- Chronometrage V2B et V3 --\n";
-    cout << "V2B : " << v2bUs << " us par chaine\n";
-    cout << "V3  : " << v3Us << " us par chaine\n";
-    cout << "Gain V2B/V3 : " << speedup << "x\n";
-}
 
         vcsv.close();
         cout << "\n  Critere : E_max <= " << scientific << setprecision(1) << TOLERANCE
@@ -718,7 +743,7 @@ if (v3MatlabOk && v3V2Ok) {
         cout << "\n============================================\n";
         cout << "VALIDATION V2 : " << (ok ? "PASS" : "FAIL") << "\n";
         cout << "============================================\n";
-        return ok ? 0 : 1;
+        return (ok && v3MatlabOk && v3V2Ok) ? 0 : 1;
     }
     catch (const exception& e) {
         cerr << "\nERREUR : " << e.what() << endl;

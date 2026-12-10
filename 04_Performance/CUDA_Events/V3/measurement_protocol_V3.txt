@@ -1,0 +1,8 @@
+GPU = NVIDIA GeForce RTX 2080 Ti (CC 7.5)
+CUDA Toolkit = 11.2.152
+Compilateur = Visual Studio 2019 x64
+Architecture = sm_75
+Warm-up count = 20 par chaîne
+Measurement repetitions = 200 par chaîne
+Timing boundaries = Un événement CUDA est enregistré juste avant le premier noyau d'inversion diagonale et un autre après le dernier noyau de la chaîne. Les données D et E sont déjà sur le GPU. La mesure exclut le calcul de Gram, la préparation de D et E et les transferts CPU–GPU.
+Notes = Mesures individuelles hors Nsight Compute et Compute Sanitizer. Le CSV conserve la médiane, la moyenne, l'écart-type et le minimum.
